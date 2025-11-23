@@ -1,21 +1,34 @@
 using System.Text;
+using Microsoft.Extensions.Logging;
 
-namespace Wallets;
+namespace Models;
 
-
-public class Wallet
+[AttributeUsage(AttributeTargets.Method)]
+public class OperationAttribute : Attribute {}
+public interface IWallet
 {
-    public Dictionary<string, decimal> balance;
-    Wallet()
+    public void Withdraw((string coin, decimal value) withdrawn);
+    public void Deposit((string coin, decimal value) deposit);
+}
+
+public class Wallet : IWallet
+{
+    private Dictionary<string, decimal> balance;
+    private readonly ILogger<Wallet> _logger;
+    public Wallet(ILogger<Wallet> logger)
     {
+        _logger = logger;
         this.balance = new();
     }
-    public Wallet(Dictionary<string, decimal> balance)
+    public Wallet(Dictionary<string, decimal> balance, ILogger<Wallet> logger)
     {
-        this.balance = balance;
+        _logger = logger;
+        this.balance = new();
+        FromDictionary(balance);
     }
-    public Wallet(HashSet<string> supportedAssets)
+    public Wallet(HashSet<string> supportedAssets, ILogger<Wallet> logger)
     {
+        _logger = logger;
         this.balance = new();
         foreach(var asset in supportedAssets){
             balance[asset] = 0m;
@@ -30,12 +43,57 @@ public class Wallet
         }
         return ssb.ToString();
     }
-    public List<string> WalletAssetsList()
+    private void FromDictionary(Dictionary<string, decimal> balance)
     {
-        return new List<string> (balance.Keys);
+        foreach(var asset in balance)
+        {
+            if (asset.Value >= 0)
+            {
+                this.balance[asset.Key] = asset.Value;
+            }
+            else
+            {
+                _logger.LogWarning($"Tried to initialize wallet with a negative value: {asset.Value}");
+            }
+        }
     }
-    public HashSet<string> WalletAssetsSet()
+    [Operation]
+    public void Withdraw((string coin, decimal value) withdrawn)
     {
-        return new HashSet<string> (balance.Keys);
+        if (withdrawn.value <= 0)
+        {
+            _logger.LogWarning($"Passed value is negative or zero. {withdrawn.value}");
+        }
+        else if(this.balance.TryGetValue(withdrawn.coin, out var currentValue))
+        {
+            if (currentValue >= withdrawn.value)
+            {
+                this.balance[withdrawn.coin] -= withdrawn.value;
+            }
+            else
+            {
+                _logger.LogWarning($"Insufficient funds to withdraw {withdrawn.coin}");
+            }
+        }
+        else
+        {
+            _logger.LogWarning($"Coin {withdrawn.coin} is not present on wallet.");
+        }
+    }
+    [Operation]
+    public void Deposit((string coin, decimal value) deposit)
+    {
+        if (deposit.value <= 0)
+        {
+            _logger.LogWarning($"Passed value is negative or zero. {deposit.value}");
+        }
+        else if (this.balance.ContainsKey(deposit.coin))
+        {
+            this.balance[deposit.coin] += deposit.value;
+        }
+        else
+        {
+            _logger.LogWarning($"Coin {deposit.coin} is not present on wallet.");
+        }
     }
 }
