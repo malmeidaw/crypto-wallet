@@ -72,7 +72,7 @@ public class Wallet : IWallet
             }
             else
             {
-                _logger.LogWarning($"Insufficient funds to withdraw {withdrawn.coin}");
+                _logger.LogWarning($"Insufficient funds to withdraw {withdrawn.coin}.");
             }
         }
         else

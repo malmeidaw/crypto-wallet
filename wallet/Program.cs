@@ -20,7 +20,7 @@ internal class Program
         StringBuilder supportedAssetsString = new();
         foreach(var asset in supportedAssets) supportedAssetsString.Append($"{asset} ");
 
-        Console.WriteLine($"Please provide the operation type with the above supported assets:\n{supportedAssetsString.ToString()} ");
+        Console.WriteLine($"Please provide the operation type with the supported assets below:\n{supportedAssetsString.ToString()} ");
         await WalletLoop(wallet, operationParser, _programLogger);
     }
     private static void ConfigureServices(ServiceCollection services, HashSet<string> supportedAssets)

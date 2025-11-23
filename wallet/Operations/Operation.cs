@@ -23,7 +23,7 @@ public class OperationParser
         string[] operationAsArray = input.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         if (operationAsArray.Length != 3)
         {
-            throw new ArgumentException($"Please provide a correct operation, as for example.\nOperation Asset Amount");
+            throw new ArgumentException($"Please provide a correct operation, as for example.\nDeposit USD 77.7");
         }
 
         if(!Enum.TryParse<OperationType>(operationAsArray[0], true, out var operationType))
@@ -40,7 +40,7 @@ public class OperationParser
         {
             if (value <= 0)
             {
-                throw new ArgumentException($"Please provide a positive value instead of a negative one.");
+                throw new ArgumentException($"Please provide a value greater than zero.");
             }
         }
         else
