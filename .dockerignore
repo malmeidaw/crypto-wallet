@@ -1,0 +1,12 @@
+**/bin/
+**/obj/
+**/.git/
+**/.vs/
+**/node_modules/
+Dockerfile*
+docker-compose*
+.dockerignore
+.gitignore
+README.md
+*.log
+*.tmp

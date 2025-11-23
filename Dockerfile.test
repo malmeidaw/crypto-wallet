@@ -1,0 +1,18 @@
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS test
+WORKDIR /src
+
+# Copy solution and project files
+COPY hedix.sln ./
+COPY wallet/wallet.csproj ./wallet/
+COPY WalletTests/WalletTests.csproj ./WalletTests/
+
+# Restore dependencies
+RUN dotnet restore
+
+# Copy source code
+COPY wallet/ ./wallet/
+COPY WalletTests/ ./WalletTests/
+
+# This container is specifically for running tests
+WORKDIR /src
+CMD ["dotnet", "test"]

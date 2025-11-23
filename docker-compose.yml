@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  wallet:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: crypto-wallet
+    stdin_open: true
+    tty: true
+    volumes:
+      - ./wallet:/src/wallet
+      - ./WalletTests:/src/WalletTests
+    working_dir: /src
+
+  wallet-tests:
+    build:
+      context: .
+      dockerfile: Dockerfile.test
+    container_name: crypto-wallet-tests
+    volumes:
+      - ./wallet:/src/wallet
+      - ./WalletTests:/src/WalletTests
+    working_dir: /src
+    command: dotnet test
