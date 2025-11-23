@@ -2,7 +2,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Models;
 using Transactions;
-using System.Text;
 
 internal class Program
 {
