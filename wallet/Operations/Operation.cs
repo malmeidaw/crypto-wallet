@@ -1,42 +1,42 @@
 using Microsoft.Extensions.Logging;
 using System.Globalization;
 
-namespace Operations;
+namespace Transactions;
 
-public enum OperationType
+public enum TransactionType
 {
     DEPOSIT,
     WITHDRAW,
 }
-public record Operation(OperationType type, string coin, decimal value);
-public class OperationParser
+public record Transaction(TransactionType type, string coin, decimal value);
+public class TransactionParser
 {
     private readonly HashSet<string> _supportedAssets;
-    private readonly ILogger<OperationParser> _logger;
-    public OperationParser(HashSet<string> supportedAssets, ILogger<OperationParser> logger)
+    private readonly ILogger<TransactionParser> _logger;
+    public TransactionParser(HashSet<string> supportedAssets, ILogger<TransactionParser> logger)
     {
         _supportedAssets = supportedAssets;
         _logger = logger;
     }
-    public Operation Parse(string input)
+    public Transaction Parse(string input)
     {
-        string[] operationAsArray = input.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        if (operationAsArray.Length != 3)
+        string[] transactionsArray = input.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (transactionsArray.Length != 3)
         {
             throw new ArgumentException($"Please provide a correct operation, as for example.\nDeposit USD 77.7");
         }
 
-        if(!Enum.TryParse<OperationType>(operationAsArray[0], true, out var operationType))
+        if(!Enum.TryParse<TransactionType>(transactionsArray[0], true, out var transactionType))
         {
             throw new ArgumentException($"Please provide a valid operation.");
         }
 
-        string coin = operationAsArray[1].ToUpper();
+        string coin = transactionsArray[1].ToUpper();
         if (!_supportedAssets.Contains(coin))
         {
             throw new ArgumentException($"Please provide a valid coin.\n{string.Join(", ", _supportedAssets)}");
         }
-        if(decimal.TryParse(operationAsArray[2], NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture , out var value))
+        if(decimal.TryParse(transactionsArray[2], NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture , out var value))
         {
             if (value <= 0)
             {
@@ -47,6 +47,6 @@ public class OperationParser
         {
             throw new ArgumentException($"Please provide a valid value.");
         }
-        return new Operation(operationType, coin, value);
+        return new Transaction(transactionType, coin, value);
     }
 }

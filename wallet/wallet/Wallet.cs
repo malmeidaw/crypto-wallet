@@ -3,15 +3,8 @@ using Microsoft.Extensions.Logging;
 
 namespace Models;
 
-[AttributeUsage(AttributeTargets.Method)]
-public class OperationAttribute : Attribute {}
-public interface IWallet
-{
-    public void Withdraw((string coin, decimal value) withdrawn);
-    public void Deposit((string coin, decimal value) deposit);
-}
 
-public class Wallet : IWallet
+public class Wallet
 {
     private Dictionary<string, decimal> balance;
     private readonly ILogger<Wallet> _logger;
@@ -31,7 +24,7 @@ public class Wallet : IWallet
         _logger = logger;
         this.balance = new();
         foreach(var asset in supportedAssets){
-            balance[asset] = 0m;
+            this.balance[asset] = 0m;
         }
     }
     public override string ToString()
@@ -57,7 +50,6 @@ public class Wallet : IWallet
             }
         }
     }
-    [Operation]
     public void Withdraw((string coin, decimal value) withdrawn)
     {
         if (withdrawn.value <= 0)
@@ -80,7 +72,6 @@ public class Wallet : IWallet
             _logger.LogWarning($"Coin {withdrawn.coin} is not present on wallet.");
         }
     }
-    [Operation]
     public void Deposit((string coin, decimal value) deposit)
     {
         if (deposit.value <= 0)

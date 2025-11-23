@@ -1,7 +1,7 @@
 ﻿using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.DependencyInjection;
 using Models;
-using Operations;
+using Transactions;
 using System.Text;
 
 internal class Program
@@ -15,13 +15,12 @@ internal class Program
         var provider = services.BuildServiceProvider();
         var _programLogger = provider.GetRequiredService<ILogger<Program>>();
         var wallet = provider.GetRequiredService<Wallet>();
-        var operationParser = provider.GetRequiredService<OperationParser>();
+        var transactionParser = provider.GetRequiredService<TransactionParser>();
 
-        StringBuilder supportedAssetsString = new();
-        foreach(var asset in supportedAssets) supportedAssetsString.Append($"{asset} ");
+        string supportedAssetsString = string.Join(" ", supportedAssets);
 
         Console.WriteLine($"Please provide the operation type with the supported assets below:\n{supportedAssetsString.ToString()} ");
-        await WalletLoop(wallet, operationParser, _programLogger);
+        await WalletLoop(wallet, transactionParser, _programLogger);
     }
     private static void ConfigureServices(ServiceCollection services, HashSet<string> supportedAssets)
     {
@@ -31,11 +30,11 @@ internal class Program
         });
 
         services.AddSingleton<Wallet>(provider => new Wallet(supportedAssets, provider.GetRequiredService<ILogger<Wallet>>()));
-        services.AddSingleton<OperationParser>(provider => new OperationParser(supportedAssets, provider.GetRequiredService<ILogger<OperationParser>>()));
+        services.AddSingleton<TransactionParser>(provider => new TransactionParser(supportedAssets, provider.GetRequiredService<ILogger<TransactionParser>>()));
         
     }
 
-    private static async Task WalletLoop(Wallet wallet, OperationParser parser, ILogger logger)
+    private static async Task WalletLoop(Wallet wallet, TransactionParser parser, ILogger logger)
     {
         while (true)
         {
@@ -48,10 +47,10 @@ internal class Program
                 var operation = parser.Parse(operationAsString);
                 switch (operation.type)
                 {
-                    case OperationType.DEPOSIT:
+                    case TransactionType.DEPOSIT:
                         wallet.Deposit((operation.coin, operation.value));
                         break;
-                    case OperationType.WITHDRAW:
+                    case TransactionType.WITHDRAW:
                         wallet.Withdraw((operation.coin, operation.value));
                         break;
                 }
